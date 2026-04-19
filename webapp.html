@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#0A0F1E"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="YIT Remote"/>
+<link rel="apple-touch-icon" href="/icon.png"/>
+<title>YIT Inauguration Remote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0A0F1E;font-family:'Poppins',sans-serif;color:#fff;}
+
+/* ── Screens ── */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;transition:opacity .5s,transform .5s;will-change:transform,opacity;}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(30px);}
+
+/* ── Canvas bg ── */
+canvas.bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.screen>*{position:relative;z-index:1;}
+
+/* ── Screen 1: Connect ── */
+#s-connect{background:#0A0F1E;gap:28px;}
+.logo-circle{width:88px;height:88px;border-radius:50%;background:rgba(245,158,11,.12);border:2px solid rgba(245,158,11,.4);display:flex;align-items:center;justify-content:center;font-size:40px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4);}50%{box-shadow:0 0 0 16px rgba(245,158,11,0);}}
+.college-name{font-size:15px;font-weight:900;color:#fff;text-align:center;letter-spacing:1.5px;line-height:1.4;}
+.gold-bar{width:56px;height:3px;background:#F59E0B;border-radius:2px;}
+.card{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;}
+.label{font-size:11px;color:#64748B;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+input{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;color:#fff;font-size:18px;font-family:'Poppins',sans-serif;font-weight:600;width:100%;outline:none;letter-spacing:1px;}
+input::placeholder{color:#334155;}
+.err{color:#EF4444;font-size:12px;min-height:16px;}
+.btn{background:#F59E0B;border:none;border-radius:14px;padding:16px;width:100%;color:#0A0F1E;font-size:16px;font-family:'Poppins',sans-serif;font-weight:900;letter-spacing:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s;}
+.btn:active{opacity:.8;}
+.hint-block{display:flex;flex-direction:column;gap:6px;width:100%;}
+.hint{font-size:11px;color:#334155;line-height:1.6;}
+.hint b{color:#F59E0B;}
+
+/* ── Screen 2: Main ── */
+#s-main{background:#0A0F1E;gap:0;justify-content:space-between;padding:48px 24px 40px;}
+.top-brand{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.badge{font-size:10px;color:#F59E0B;font-weight:700;letter-spacing:3px;}
+.top-name{font-size:20px;font-weight:900;text-align:center;letter-spacing:1px;line-height:1.3;}
+.conn-row{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.green-dot{width:8px;height:8px;border-radius:50%;background:#22C55E;animation:blink 1.5s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
+.conn-text{font-size:11px;color:#22C55E;}
+.middle{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;}
+.ceremony-title{font-size:26px;font-weight:900;text-align:center;line-height:1.2;}
+.ceremony-sub{font-size:13px;color:#64748B;letter-spacing:2px;text-transform:uppercase;}
+
+/* Slider */
+.slider-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;}
+.slider-label{font-size:12px;color:#64748B;letter-spacing:2px;text-transform:uppercase;}
+.slider-track{width:100%;height:64px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:32px;padding:4px;position:relative;overflow:hidden;touch-action:none;}
+.slider-fill{position:absolute;left:0;top:0;bottom:0;width:64px;background:rgba(245,158,11,.2);border-radius:32px;transition:width .05s;}
+.slider-arrows{position:absolute;right:20px;top:50%;transform:translateY(-50%);display:flex;gap:2px;align-items:center;}
+.arr{font-size:22px;color:#F59E0B;animation:arrblink 1.2s infinite;}
+.arr:nth-child(2){animation-delay:.2s;}
+.arr:nth-child(3){animation-delay:.4s;}
+@keyframes arrblink{0%,100%{opacity:.2;}50%{opacity:1;}}
+.slider-thumb{width:56px;height:56px;border-radius:50%;background:#F59E0B;display:flex;align-items:center;justify-content:center;font-size:24px;color:#0A0F1E;font-weight:900;position:relative;z-index:2;box-shadow:0 0 20px rgba(245,158,11,.7);transition:transform .1s;touch-action:none;cursor:grab;}
+.footer-text{font-size:11px;color:#1E293B;letter-spacing:1px;}
+
+/* ── Screen 3: Launch ── */
+#s-launch{background:#0A0F1E;gap:0;justify-content:space-between;padding:48px 24px 48px;}
+.launch-top{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.launch-section{display:flex;flex-direction:column;align-items:center;gap:24px;}
+.launch-label{font-size:11px;color:#64748B;letter-spacing:3px;font-weight:700;}
+.glow-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:200px;height:200px;}
+.glow-ring{position:absolute;width:200px;height:200px;border-radius:50%;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);animation:glow-pulse 1.8s infinite;}
+.glow-ring2{position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);animation:glow-pulse 1.8s .4s infinite;}
+@keyframes glow-pulse{0%,100%{transform:scale(1);opacity:.6;}50%{transform:scale(1.05);opacity:1;}}
+.launch-btn{width:150px;height:150px;border-radius:50%;background:#F59E0B;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;box-shadow:0 0 40px rgba(245,158,11,.6);transition:transform .1s;font-family:'Poppins',sans-serif;position:relative;z-index:3;}
+.launch-btn:active{transform:scale(.9);}
+.glow-ring,.glow-ring2{pointer-events:none;}
+.launch-icon{font-size:36px;}
+.launch-text{font-size:18px;font-weight:900;color:#0A0F1E;letter-spacing:3px;}
+.launch-hint{font-size:12px;color:#475569;text-align:center;}
+
+/* ── Screen 4: Success ── */
+#s-success{background:#0A0F1E;}
+canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;}
+.success-content{display:flex;flex-direction:column;align-items:center;gap:24px;z-index:6;position:relative;}
+.checkmark-svg{width:100px;height:100px;}
+.check-circle{stroke:#22C55E;stroke-width:2;fill:none;stroke-dasharray:166;stroke-dashoffset:166;animation:draw-circle .8s ease forwards;}
+.check-path{stroke:#22C55E;stroke-width:3;fill:none;stroke-dasharray:48;stroke-dashoffset:48;animation:draw-check .4s .8s ease forwards;}
+@keyframes draw-circle{to{stroke-dashoffset:0;}}
+@keyframes draw-check{to{stroke-dashoffset:0;}}
+.success-title{font-size:28px;font-weight:900;text-align:center;animation:fade-up .6s 1s both;}
+.success-sub{font-size:14px;color:#22C55E;text-align:center;letter-spacing:1px;animation:fade-up .6s 1.2s both;}
+.success-college{font-size:11px;color:#F59E0B;letter-spacing:2px;font-weight:700;text-align:center;animation:fade-up .6s 1.4s both;}
+@keyframes fade-up{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* spinner */
+.spinner{width:32px;height:32px;border:3px solid rgba(245,158,11,.3);border-top-color:#F59E0B;border-radius:50%;animation:spin .8s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: CONNECT -->
+<div class="screen" id="s-connect">
+  <canvas class="bg" id="c1"></canvas>
+  <div class="logo-circle">🎓</div>
+  <div class="college-name">YENEPOYA INSTITUTE<br>OF TECHNOLOGY</div>
+  <div class="gold-bar"></div>
+  <div class="card">
+    <div class="label">Server IP or Tunnel URL</div>
+    <input id="ip-input" type="text" inputmode="url" placeholder="192.168.x.x  or  xxxx.loca.lt" autocomplete="off" style="font-size:14px;"/>
+    <div class="err" id="err-msg"></div>
+    <button class="btn" id="connect-btn" onclick="doConnect()">
+      <div class="spinner" id="spin1"></div>
+      <span id="btn-text">CONNECT</span>
+    </button>
+  </div>
+  <div class="hint-block">
+    <div class="hint">› <b>Tunnel:</b> Enter the <b>xxxx.loca.lt</b> URL from terminal</div>
+    <div class="hint">› <b>Local:</b> Enter laptop IP (run <b>ipconfig</b> on laptop)</div>
+  </div>
+</div>
+
+<!-- PWA Install Banner -->
+<div id="install-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#F59E0B;padding:14px 20px;z-index:100;align-items:center;justify-content:space-between;gap:12px;">
+  <div style="font-family:'Poppins',sans-serif;">
+    <div style="font-size:13px;font-weight:700;color:#0A0F1E;">Install YIT Remote</div>
+    <div style="font-size:11px;color:#78350F;">Add to home screen for quick access</div>
+  </div>
+  <button onclick="installApp()" style="background:#0A0F1E;color:#F59E0B;border:none;border-radius:10px;padding:10px 18px;font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;cursor:pointer;">INSTALL</button>
+</div>
+
+<!-- SCREEN 2: MAIN -->
+<div class="screen hidden" id="s-main">
+  <canvas class="bg" id="c2"></canvas>
+  <div class="top-brand">
+    <div class="badge">🎓 WELCOME TO</div>
+    <div class="top-name">YENEPOYA INSTITUTE<br>OF TECHNOLOGY</div>
+    <div class="gold-bar"></div>
+    <div class="conn-row">
+      <div class="green-dot"></div>
+      <div class="conn-text" id="conn-label">Connected</div>
+    </div>
+  </div>
+  <div class="middle">
+    <div class="ceremony-title">INAUGURATION<br>CEREMONY</div>
+    <div class="ceremony-sub">Slide to begin</div>
+    <div class="slider-wrap">
+      <div class="slider-track" id="slider-track">
+        <div class="slider-fill" id="slider-fill"></div>
+        <div class="slider-arrows">
+          <span class="arr">›</span><span class="arr">›</span><span class="arr">›</span>
+        </div>
+        <div class="slider-thumb" id="slider-thumb">→</div>
+      </div>
+      <div class="slider-label">Slide to Launch Inauguration</div>
+    </div>
+  </div>
+  <div class="footer-text">YIT INAUGURATION REMOTE</div>
+</div>
+
+<!-- SCREEN 3: LAUNCH -->
+<div class="screen hidden" id="s-launch">
+  <canvas class="bg" id="c3"></canvas>
+  <div class="launch-top">
+    <div class="badge">YENEPOYA INSTITUTE OF TECHNOLOGY</div>
+    <div class="top-name" style="font-size:16px;">INAUGURATION CEREMONY</div>
+    <div class="conn-row">
+      <div class="green-dot"></div>
+      <div class="conn-text" id="conn-label2">Connected</div>
+    </div>
+  </div>
+  <div class="launch-section">
+    <div class="launch-label">PRESENTATION CONTROL</div>
+    <div class="glow-wrap">
+      <div class="glow-ring"></div>
+      <div class="glow-ring2"></div>
+      <button class="launch-btn" id="launch-btn" onclick="doLaunch()">
+        <div class="launch-icon">🚀</div>
+        <div class="launch-text">LAUNCH</div>
+      </button>
+    </div>
+    <div class="launch-hint">Tap LAUNCH to begin the inauguration</div>
+  </div>
+  <div style="opacity:0;">spacer</div>
+</div>
+
+<!-- SCREEN 4: SUCCESS -->
+<div class="screen hidden" id="s-success">
+  <canvas id="confetti"></canvas>
+  <div class="success-content">
+    <svg class="checkmark-svg" viewBox="0 0 52 52">
+      <circle class="check-circle" cx="26" cy="26" r="25"/>
+      <path class="check-path" d="M14 27 l7 7 l17-17"/>
+    </svg>
+    <div class="success-title">Successfully<br>Inaugurated! 🎉</div>
+    <div class="success-sub">✦ The Ceremony Has Begun ✦</div>
+    <div style="width:56px;height:3px;background:#F59E0B;border-radius:2px;animation:fade-up .6s 1.5s both;opacity:0;"></div>
+    <div class="success-college">YENEPOYA INSTITUTE OF TECHNOLOGY</div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────
+let serverIp = '';
+// Use same-origin (relative URLs) since the page is served by ppt_server.py
+let baseUrl  = '';
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+// ── Particles ─────────────────────────────────────────────────────────────
+function startParticles(canvasId, color) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const pts = Array.from({length:40}, () => ({
+    x: Math.random()*window.innerWidth,
+    y: Math.random()*window.innerHeight,
+    r: Math.random()*1.5+.5,
+    o: Math.random()*.4+.1,
+    vy: -(Math.random()*.4+.15),
+    vx: (Math.random()-.5)*.3
+  }));
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts.forEach(p => {
+      p.y += p.vy; p.x += p.vx;
+      if (p.y < -5) { p.y = canvas.height+5; p.x = Math.random()*canvas.width; }
+      ctx.globalAlpha = p.o;
+      ctx.fillStyle = color||'#F59E0B';
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+startParticles('c1','#F59E0B');
+startParticles('c2','#F59E0B');
+startParticles('c3','#F59E0B');
+
+// ── Auto-Connect on Page Load ──────────────────────────────────────────────
+// Since this page is served by ppt_server.py, we can use relative URLs.
+// No need to enter IP or tunnel URL manually!
+async function autoConnect() {
+  try {
+    const ctrl = new AbortController();
+    setTimeout(()=>ctrl.abort(), 5000);
+    const r = await fetch('/ping', {signal:ctrl.signal});
+    if (!r.ok) throw new Error('Server error');
+    const data = await r.json();
+    if (data.status === 'ok') {
+      // Auto-connected! Skip IP screen, go to main.
+      serverIp = window.location.host;
+      document.getElementById('conn-label').textContent  = 'Connected ✓';
+      document.getElementById('conn-label2').textContent = 'Connected ✓';
+      show('s-main');
+      initSlider();
+      return;
+    }
+  } catch(e) {
+    // Auto-connect failed, show manual IP screen as fallback
+    console.log('Auto-connect failed, showing manual connect screen');
+  }
+}
+
+// Try auto-connect when page loads
+window.addEventListener('load', () => { autoConnect(); });
+
+// ── Manual Connect (Fallback) ──────────────────────────────────────────────
+async function doConnect() {
+  const raw = document.getElementById('ip-input').value.trim();
+  if (!raw) { document.getElementById('err-msg').textContent = 'Please enter the IP or tunnel URL'; return; }
+  document.getElementById('err-msg').textContent = '';
+  document.getElementById('spin1').style.display='block';
+  document.getElementById('btn-text').textContent='Connecting…';
+  document.getElementById('connect-btn').disabled=true;
+
+  // Just use same-origin relative URLs (works for tunnel AND direct IP)
+  baseUrl = '';
+
+  try {
+    const ctrl = new AbortController();
+    setTimeout(()=>ctrl.abort(),8000);
+    const r = await fetch('/ping', {signal:ctrl.signal});
+    if (!r.ok) throw new Error('Server error ' + r.status);
+    serverIp = raw;
+    document.getElementById('conn-label').textContent  = 'Connected ✓';
+    document.getElementById('conn-label2').textContent = 'Connected ✓';
+    show('s-main');
+    initSlider();
+  } catch(e) {
+    document.getElementById('err-msg').textContent = 'Connection failed: ' + (e.message||'Check URL & try again');
+    document.getElementById('spin1').style.display='none';
+    document.getElementById('btn-text').textContent='CONNECT';
+    document.getElementById('connect-btn').disabled=false;
+  }
+}
+
+document.getElementById('ip-input').addEventListener('keydown', e => {
+  if (e.key==='Enter') doConnect();
+});
+
+// ── PWA Install ───────────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+  deferredPrompt = null;
+});
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').style.display = 'none';
+  });
+}
+
+// ── Service Worker ────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// ── Slider ─────────────────────────────────────────────────────────────────
+function initSlider() {
+  const thumb = document.getElementById('slider-thumb');
+  const track = document.getElementById('slider-track');
+  const fill  = document.getElementById('slider-fill');
+  let dragging=false, startX=0, curX=0;
+  const MAX = () => track.offsetWidth - thumb.offsetWidth - 8;
+
+  thumb.addEventListener('touchstart', e=>{
+    dragging=true; startX=e.touches[0].clientX; e.preventDefault();
+  },{passive:false});
+
+  document.addEventListener('touchmove', e=>{
+    if(!dragging) return;
+    curX=Math.max(0, Math.min(e.touches[0].clientX-startX, MAX()));
+    thumb.style.transform=`translateX(${curX}px)`;
+    fill.style.width=(56+curX)+'px';
+    e.preventDefault();
+  },{passive:false});
+
+  document.addEventListener('touchend', ()=>{
+    if(!dragging) return; dragging=false;
+    if(curX >= MAX()*0.78) {
+      thumb.style.transform=`translateX(${MAX()}px)`;
+      fill.style.width='100%';
+      setTimeout(()=>{ show('s-launch'); resetSlider(); },350);
+    } else {
+      thumb.style.transform='translateX(0)';
+      fill.style.width='56px';
+    }
+    curX=0;
+  });
+}
+
+function resetSlider() {
+  document.getElementById('slider-thumb').style.transform='translateX(0)';
+  document.getElementById('slider-fill').style.width='56px';
+}
+
+// ── Launch ─────────────────────────────────────────────────────────────────
+async function doLaunch() {
+  const btn = document.getElementById('launch-btn');
+  btn.disabled=true;
+  btn.style.transform='scale(0.85)';
+  btn.innerHTML='<div style="color:#0A0F1E;font-size:14px;font-weight:900;letter-spacing:1px;">Launching…</div>';
+
+  try {
+    // Use relative URL — works through tunnel and direct IP
+    const r = await fetch('/next', {method:'POST'});
+    const data = await r.json();
+    console.log('Launch response:', data);
+  } catch(e) {
+    console.error('Launch error:', e);
+  }
+
+  setTimeout(()=>{
+    show('s-success');
+    launchConfetti();
+  }, 500);
+}
+
+// ── Confetti ───────────────────────────────────────────────────────────────
+function launchConfetti() {
+  const canvas = document.getElementById('confetti');
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const colors=['#F59E0B','#FCD34D','#fff','#22C55E','#60A5FA','#F472B6'];
+  const pieces=Array.from({length:160},()=>({
+    x:Math.random()*canvas.width, y:-10-Math.random()*200,
+    w:8+Math.random()*6, h:4+Math.random()*4,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    angle:Math.random()*360, speed:2+Math.random()*3,
+    rot:Math.random()*6-3, vx:(Math.random()-.5)*2
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.y+=p.speed; p.x+=p.vx; p.angle+=p.rot;
+      if(p.y>canvas.height+20) return;
+      ctx.save();
+      ctx.translate(p.x+p.w/2,p.y+p.h/2);
+      ctx.rotate(p.angle*Math.PI/180);
+      ctx.fillStyle=p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    frame++;
+    if(frame<300) requestAnimationFrame(draw);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
